@@ -32,4 +32,4 @@ Prefer a pull request? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
-Records are shared under [CC BY 4.0](LICENSE). To cite, use "Cite this repository" on this page. The first records were drafted with LLM assistance.
+Records are shared under [CC BY 4.0](LICENSE). To cite, use "Cite this repository" on this page. Record text was drafted with LLM help; every number was checked against the result files it came from.
