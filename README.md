@@ -4,13 +4,9 @@ Before you try an idea in machine learning, check here whether someone already t
 
 Each record answers one question, shows the result next to its control, and links the code to rerun it. Ideas that didn't work are as welcome as the ones that did.
 
-Browse and search: https://rainxchzed.dev/tried-it/
+**Search the records:** https://rainxchzed.dev/tried-it/
 
-## Find a record
-
-**Search:** press `t` on this page to search file names, or use GitHub search (needs a GitHub account): `repo:rainxchzed/tried-it` plus your words.
-
-**Browse by topic:**
+## Browse by topic
 
 <!-- topics:start -->
 
