@@ -1,0 +1,108 @@
+name: New record
+description: Add a record of an idea that was tried, with its result and control. Keep it under about 250 words.
+title: "[record] "
+body:
+  - type: input
+    id: question
+    attributes:
+      label: Question
+      description: One question, phrased the way someone would search for it.
+      placeholder: Does rescaling weights before a weight autoencoder reduce round-trip damage?
+    validations:
+      required: true
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Verdict
+      description: The answer to the question. Mixed means it holds in one setting and not another.
+      options:
+        - "Yes"
+        - "No"
+        - "Mixed"
+    validations:
+      required: true
+  - type: dropdown
+    id: subject
+    attributes:
+      label: Subject
+      options:
+        - Machine learning
+    validations:
+      required: true
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+      placeholder: architecture
+    validations:
+      required: true
+  - type: textarea
+    id: also_searched_as
+    attributes:
+      label: Also searched as
+      description: 2 or 3 other ways to phrase the question.
+  - type: textarea
+    id: setup
+    attributes:
+      label: Setup
+      description: Model or system and its size (parameters), data, seeds or samples, compute.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Result, with its control
+      description: The number, next to its control (the same setup without the idea). How many seeds or models agree; more than one.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: Where it holds, including the model sizes tested. Where it doesn't, or wasn't tested (bigger or smaller models, other families).
+  - type: textarea
+    id: what_would_change_this
+    attributes:
+      label: What would change this
+      description: The result or test that would overturn it.
+  - type: input
+    id: code
+    attributes:
+      label: Code link
+      description: Code someone can rerun.
+    validations:
+      required: true
+  - type: textarea
+    id: links
+    attributes:
+      label: Data and write-up links
+  - type: textarea
+    id: authors
+    attributes:
+      label: Authors
+      description: "One per line: Name, ORCID iD (optional). The people who ran the experiment. For someone else's published result, its original authors, with the original linked under Data and write-up links."
+      placeholder: "Jane Doe, 0000-0002-1825-0097"
+    validations:
+      required: true
+  - type: dropdown
+    id: run_by
+    attributes:
+      label: Run by
+      description: Who ran the experiment, not who wrote the text.
+      options:
+        - human
+        - agent
+    validations:
+      required: true
+  - type: input
+    id: problem
+    attributes:
+      label: Problem
+      description: Name an existing problem page if one fits. Each topic's README lists them.
+  - type: checkboxes
+    id: agreement
+    attributes:
+      label: Agreement
+      options:
+        - label: I ran this or can point to where it was run, and I agree to share this record under the repo's license
+          required: true
