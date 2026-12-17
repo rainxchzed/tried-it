@@ -8,6 +8,7 @@ import struct
 import subprocess
 import sys
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -43,6 +44,7 @@ DEFAULT_OUT = ROOT / "_site"
 STYLESHEET = Path(__file__).with_name("site.css")
 SEARCH_SCRIPT = Path(__file__).with_name("search.js")
 NEWEST_COUNT = 10
+RECORDS_PAGE = "records/"
 SEARCH_INDEX_LIMIT = 100 * 1024
 UNSEARCHED_SECTIONS = ("Links", "See also")
 REPO_URL = f"https://github.com/{REPOSITORY}"
@@ -116,6 +118,18 @@ def absolute_resolver(site, path):
     here = site.page(path)
     link = resolver(site, rel(path), here)
     return lambda href: urljoin(site.absolute(here), link(href))
+
+
+def added_at(site, page):
+    # Commits carry their committer's time zone, so the first commit time is compared in UTC.
+    first = site.history.get(rel(page.path), ("", ""))[0]
+    return datetime.fromisoformat(first.replace("Z", "+00:00")).astimezone(timezone.utc).isoformat() if first else ""
+
+
+def by_newest(site, pages):
+    # Date added (from git); without git history, the month the experiment was run. Ties by title.
+    ordered = sorted(pages, key=lambda p: display_title(p).lower())
+    return sorted(ordered, key=lambda p: added_at(site, p) or str(p.meta.get("run", "")), reverse=True)
 
 
 def published(site, record):
@@ -361,12 +375,18 @@ def readme_opening():
     return [line.strip() for line in lines if line.strip() and not line.startswith("#")][:2]
 
 
-def newest(site, records):
-    ordered = sorted(records, key=lambda r: display_title(r).lower())
-    # Date added (from git) first; without git history, the month the experiment was run.
-    added = {rel(r.path): site.history.get(rel(r.path), ("", ""))[0] for r in records}
-    ordered = sorted(ordered, key=lambda r: (added[rel(r.path)], str(r.meta.get("run", ""))), reverse=True)
-    return ordered[:NEWEST_COUNT]
+def all_records(topics):
+    return [r for t in topics for r in t.records]
+
+
+def has_records_page(topics):
+    return len(all_records(topics)) > NEWEST_COUNT
+
+
+def newest_lines(site, topics, here, limit=None):
+    topic_of = {r.path: t for t in topics for r in t.records}
+    shown = by_newest(site, all_records(topics))[:limit]
+    return "".join(record_line(site, r, here, topic_title(topic_of[r.path].folder)) for r in shown)
 
 
 def toggles(name, label, values):
@@ -397,15 +417,24 @@ def browse_html(site, topics):
             link = f'<a href="{relative(site.page(problem.path), "")}">{escape(display_title(problem))}</a>'
             note = f'{topic_title(topic.folder)} · {count} record{"" if count == 1 else "s"}'
             problems.append(f'<li>{link} <span class="note">{note}</span></li>')
-    topic_of = {r.path: t for t in topics for r in t.records}
-    all_records = [r for t in topics for r in t.records]
-    records = [record_line(site, r, "", topic_title(topic_of[r.path].folder)) for r in newest(site, all_records)]
+    more = ""
+    if has_records_page(topics):
+        more = f'\n<p><a href="{relative(RECORDS_PAGE, "")}">All {len(all_records(topics))} records</a></p>'
     return f"""<div id="browse">
 <h2>Problems</h2>
 <ul class="plain">{"".join(problems)}</ul>
 <h2>Newest records</h2>
-<ul class="lines">{"".join(records)}</ul>
+<ul class="lines">{newest_lines(site, topics, "", NEWEST_COUNT)}</ul>{more}
 </div>"""
+
+
+def records_page(site, topics):
+    content = "\n".join([
+        f"<h1>All {len(all_records(topics))} records</h1>",
+        f'<ul class="lines">{newest_lines(site, topics, RECORDS_PAGE)}</ul>',
+    ])
+    description = "Every record in tried-it, newest first: each question with its verdict and topic."
+    return shell(site, RECORDS_PAGE, "All records", content, description)
 
 
 def search_text(page):
@@ -431,16 +460,21 @@ def search_entry(site, topic, page, problem_titles):
         "verdict": str(verdict(meta) or ""),
         "topic": topic_title(topic.folder),
         "problem": problem_titles.get(meta.get("problem"), ""),
+        "authors": [str(a["name"]) for a in meta.get("authors") or [] if a.get("name")],
         "text": search_text(page),
     }
 
 
 def search_index(site, topics):
-    entries = []
+    entries = {}
     for topic in topics:
         problem_titles = {p.path.stem: display_title(p) for p in topic.problems}
-        entries += [search_entry(site, topic, page, problem_titles) for page in (*topic.records, *topic.problems)]
-    return json.dumps(entries, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+        for page in (*topic.records, *topic.problems):
+            entries[page.path] = search_entry(site, topic, page, problem_titles)
+    # Newest first: a filter with no query lists its results in this order.
+    pages = by_newest(site, [p for t in topics for p in (*t.records, *t.problems)])
+    ordered = [entries[p.path] for p in pages]
+    return json.dumps(ordered, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 
 
 def home_page(site, topics, index):
@@ -467,16 +501,17 @@ def lastmods(site, topics):
             dates[site.page(problem.path)] = last_changed(site, [problem.path]) or max(listed, default="")
         children = [dates[site.page(p.path)] for p in (*topic.records, *topic.problems)]
         dates[site.page(topic.folder / "README.md")] = max([last_changed(site, [topic.folder / "README.md"]), *children])
+    dates[RECORDS_PAGE] = max((dates[site.page(r.path)] for r in all_records(topics)), default="")
     dates[""] = max([last_changed(site, [ROOT / "README.md"]), *dates.values()])
     return dates
 
 
-def sitemap(site, dates):
+def sitemap(site, pages, dates):
     urls = "".join(
         f"<url><loc>{escape(site.absolute(path))}</loc>"
         + (f"<lastmod>{dates[path]}</lastmod>" if dates.get(path) else "")
         + "</url>\n"
-        for path in ["", *sorted(site.paths.values())]
+        for path in pages
     )
     return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
 
@@ -571,6 +606,10 @@ def build(out):
         print(f"warning: the search index is {size / 1024:.1f} KB, over {SEARCH_INDEX_LIMIT // 1024} KB; "
               "the home page gets slower to load as it grows", file=sys.stderr)
     write(out, "", home_page(site, topics, index))
+    pages = ["", *sorted(site.paths.values())]
+    if has_records_page(topics):
+        write(out, RECORDS_PAGE, records_page(site, topics))
+        pages.insert(1, RECORDS_PAGE)
     for topic in topics:
         write(out, site.page(topic.folder / "README.md"), topic_page(site, topic))
         for record in topic.records:
@@ -578,9 +617,9 @@ def build(out):
             copy_figure(out, record)
         for problem in topic.problems:
             write(out, site.page(problem.path), problem_page(site, topic, problem))
-    write(out, "sitemap.xml", sitemap(site, lastmods(site, topics)))
+    write(out, "sitemap.xml", sitemap(site, pages, lastmods(site, topics)))
     write(out, "llms.txt", llms_txt(site, topics))
-    print(f"site: {len(site.paths) + 1} pages in {out}, for {SITE_URL}")
+    print(f"site: {len(pages)} pages in {out}, for {SITE_URL}")
 
 
 def main():

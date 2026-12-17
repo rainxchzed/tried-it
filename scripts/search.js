@@ -24,7 +24,7 @@
 
   // Fields in ranking order: title, then also_searched_as, then everything else.
   const pages = JSON.parse(document.getElementById("search-index").textContent).map((page) => {
-    const rest = [page.verdict, page.topic, page.problem, page.text].join(" ");
+    const rest = [page.verdict, page.topic, page.problem, ...page.authors, page.text].join(" ");
     return {
       ...page,
       fields: [unique(page.title), unique(page.also.join(" ")), unique(rest)],
@@ -84,8 +84,9 @@
     const found = pages
       .filter((page) => filters.every(([name, value]) => page[name] === value))
       .map((page) => ({ page, score: rank(page, terms) }))
-      .filter((match) => match.score !== null)
-      .sort(byRank);
+      .filter((match) => match.score !== null);
+    // The index is newest first; with no words to rank by, results keep that order.
+    if (terms.length > 0) found.sort(byRank);
     const shown = found.slice(0, MAX_RESULTS).map((match) => match.page);
     count.innerHTML = summary(query, shown.length, found.length);
     hits.innerHTML = shown.map(line).join("");
