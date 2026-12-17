@@ -1,5 +1,5 @@
 ---
-verdict: "No"
+verdict: "Mixed"
 subject: ml
 topic: weight-space
 also_searched_as:
@@ -21,7 +21,7 @@ problem: theta-round-trip-damage
 Theta-200M (WeightSpace Labs' weight autoencoder). The rows that collapse in a first round trip are scaled up (x2, x4, x8) before a second one; the scale is undone after decoding. Small GPTs (1.1M parameters, width 128, standard layout, 10 models) trained on TinyStories; 5 ViT-S models (21.3M parameters) from Theta's CIFAR-10 evaluation set. One RTX 3060 laptop GPU. Control: the plain round trip of the same model.
 
 ## Result
-On the GPTs, x2 removes 8% of the damage (8 of 10 models better), x4 removes 2% and x8 adds 10%.
+Mixed: on the GPTs, x2 removes 8% of the damage (8 of 10 models better), x4 removes 2% and x8 adds 10%; on the ViT, every scale lowers accuracy.
 
 | Scale | GPTs: damage removed | GPTs: models better | ViT-S accuracy |
 | --- | --- | --- | --- |

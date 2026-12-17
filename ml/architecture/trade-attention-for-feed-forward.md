@@ -24,7 +24,7 @@ Small GPTs on TinyStories, 500-token BPE, context 128, AdamW, learning rate 3e-3
 | Pattern | Width | Control | Gap | Worse in |
 | --- | --- | --- | --- | --- |
 | AMAMAM | 64 | AAAAA | +0.034 ± 0.013 | 10 of 10 seeds |
-| AMAMAMA | 64 | AAAAAA | +0.013 ± 0.010 | 9 of 11 |
+| AMAMAMA | 64 | AAAAAA | +0.012 ± 0.010 | 9 of 11 |
 | AAAAMMM | 64 | AAAAAA | +0.029 ± 0.008 | 11 of 11 |
 | AMAMAM | 128 | AAAAA | +0.012 ± 0.006 | 9 of 10 |
 
@@ -38,4 +38,4 @@ A pattern with less attention matching or beating the plain model at larger size
 
 ## Links
 - Code: [`train_gpt.py`](https://github.com/rainxchzed/nets-from-nets/blob/main/studies/01-theta-tiny-gpts/train_gpt.py)
-- Data: width-128 logs in [`exp/d128_*`](https://github.com/rainxchzed/nets-from-nets/tree/main/studies/01-theta-tiny-gpts/exp). Width-64 logs are not public yet.
+- Data: final losses of every run, both widths, in [`exp/summary_arch.csv`](https://github.com/rainxchzed/nets-from-nets/blob/main/studies/01-theta-tiny-gpts/exp/summary_arch.csv); width-128 training logs in [`exp/d128_*`](https://github.com/rainxchzed/nets-from-nets/tree/main/studies/01-theta-tiny-gpts/exp).

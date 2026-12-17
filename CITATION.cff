@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use tried-it, cite it as below. To cite one record, give its authors, its question, tried-it, the link to the file on main, and the year."
+message: "If you use tried-it, cite it as below. To cite one record, cite it by its DOI, shown on its page."
 title: tried-it
 authors:
   - family-names: Narzullaev
@@ -7,4 +7,5 @@ authors:
     alias: rainxchzed
     orcid: "https://orcid.org/0009-0009-2634-4761"
 license: CC-BY-4.0
+url: "https://rainxchzed.dev/tried-it/"
 repository-code: "https://github.com/rainxchzed/tried-it"

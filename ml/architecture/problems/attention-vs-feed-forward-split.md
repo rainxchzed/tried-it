@@ -16,7 +16,7 @@ A small GPT's blocks can hold attention plus feed-forward (A), feed-forward only
 | Width | Tried | Pattern | Gap | Verdict |
 | --- | --- | --- | --- | --- |
 | 64 | [Less attention, more feed-forward](../trade-attention-for-feed-forward.md) | AMAMAM | +0.034 ± 0.013 | No |
-| 64 | [Less attention, more feed-forward](../trade-attention-for-feed-forward.md) | AMAMAMA | +0.013 ± 0.010 | No |
+| 64 | [Less attention, more feed-forward](../trade-attention-for-feed-forward.md) | AMAMAMA | +0.012 ± 0.010 | No |
 | 64 | [Less attention, more feed-forward](../trade-attention-for-feed-forward.md) | AAAAMMM | +0.029 ± 0.008 | No |
 | 64 | [Less feed-forward, more attention](../trade-feed-forward-for-attention.md) | ASASASA | -0.006 ± 0.016 | No |
 | 64 | [Less feed-forward, more attention](../trade-feed-forward-for-attention.md) | ASSASSASSA | -0.008 ± 0.014 | No |

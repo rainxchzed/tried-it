@@ -9,7 +9,7 @@ also_searched_as:
 
 # What reduces the damage when a weight autoencoder (Theta-200M) round-trips a small GPT?
 
-One encode-decode round trip through Theta-200M loses about half of what a small GPT learned (48% in the standard layout). The goal is to reduce that damage without retraining Theta.
+One encode-decode round trip through Theta-200M loses about half of what a small GPT learned ([48% in the standard layout](https://github.com/rainxchzed/nets-from-nets/blob/main/studies/01-theta-tiny-gpts/README.md#1-round-trip)). The goal is to reduce that damage without retraining Theta.
 
 ## Tried
 
@@ -17,7 +17,7 @@ One encode-decode round trip through Theta-200M loses about half of what a small
 | --- | --- | --- |
 | [Rescale every tensor to std 0.3](../rescale-tensors-before-weight-autoencoder.md) | Mixed | 46% |
 | [Scale up only, never down](../scale-up-small-tensors-only.md) | No | 12% |
-| [Scale up only the collapsed rows, x2](../scale-up-collapsed-rows.md) | No | 8% |
+| [Scale up only the collapsed rows, x2](../scale-up-collapsed-rows.md) | Mixed | 8% |
 | [Target picked by weight error](../rescale-target-from-reconstruction-error.md) | No | -61% (more damage) |
 | [Rescale to Theta's prior](../rescale-to-theta-prior-scale.md) | No | -49% (more damage) |
 

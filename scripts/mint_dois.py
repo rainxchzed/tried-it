@@ -27,7 +27,6 @@ from build_site import absolute_resolver, make_site
 from figures import figure_files
 from markdown_html import inline_html, markdown_html
 
-COMMUNITY = "tried-it"
 USER_AGENT = "tried-it-doi-minter/1.0 (+https://github.com/rainxchzed/tried-it)"
 TIMEOUT_SECONDS = 60
 RETRIES = 3
@@ -69,9 +68,6 @@ class Zenodo:
         if response.status_code not in expected:
             raise ZenodoError(f"{method} {url.split('?')[0]} returned {response.status_code}: {reason(response)}")
         return response.json() if response.content else {}
-
-    def community_exists(self):
-        return self.send("GET", f"/communities/{COMMUNITY}").status_code == 200
 
     def depositions(self):
         found, page = [], 1
@@ -133,7 +129,7 @@ def creators(record):
     return people or [{"name": str(record.meta.get("added_by"))}]
 
 
-def metadata(record, with_community):
+def metadata(record, community):
     data = {
         "upload_type": "publication",
         "publication_type": "technicalnote",
@@ -147,18 +143,23 @@ def metadata(record, with_community):
         "related_identifiers": related_identifiers(record),
         "language": "eng",
     }
-    if with_community:
-        data["communities"] = [{"identifier": COMMUNITY}]
+    if community:
+        data["communities"] = [{"identifier": community}]
     return data
 
 
+def zenodo_community():
+    # Records join a Zenodo community only when ZENODO_COMMUNITY names one.
+    return os.environ.get("ZENODO_COMMUNITY", "").strip() or None
+
+
 def file_bytes(record):
-    text = record.path.read_text(encoding="utf-8")
+    text = record.path.read_text(encoding="utf-8").replace("\r\n", "\n")
     return re.sub(r"^doi:.*\n", "", text, count=1, flags=re.MULTILINE).encode("utf-8")
 
 
 def set_doi(path, doi):
-    text = path.read_text(encoding="utf-8")
+    text = path.read_text(encoding="utf-8").replace("\r\n", "\n")
     end = text.index("\n---\n", 3)
     front, rest = text[:end], text[end:]
     if re.search(r"^doi:.*$", front, re.MULTILINE):
@@ -190,7 +191,7 @@ def needs_doi(record, target):
     return target is PRODUCTION and doi.startswith(SANDBOX_DOI_PREFIX + "/")
 
 
-def upload_and_publish(zenodo, deposition, record, with_community):
+def upload_and_publish(zenodo, deposition, record, community):
     old_files = zenodo.call("GET", f"/deposit/depositions/{deposition['id']}/files", (200,))
     for old in old_files:
         zenodo.call("DELETE", f"/deposit/depositions/{deposition['id']}/files/{old['id']}", (204,))
@@ -202,7 +203,7 @@ def upload_and_publish(zenodo, deposition, record, with_community):
     for name, data in uploads:
         zenodo.call("PUT", f"{bucket}/{name}", (200, 201), data=data, headers={"Content-Type": "application/octet-stream"})
     zenodo.call("PUT", f"/deposit/depositions/{deposition['id']}", (200,),
-                json={"metadata": metadata(record, with_community)})
+                json={"metadata": metadata(record, community)})
     return zenodo.call("POST", f"/deposit/depositions/{deposition['id']}/actions/publish", (200, 202))
 
 
@@ -236,7 +237,7 @@ def published_versions(existing, record, concept=None):
     ]
 
 
-def mint(zenodo, record, existing, with_community):
+def mint(zenodo, record, existing, community):
     versions = published_versions(existing, record)
     if versions:
         newest = max(versions, key=lambda d: d["id"])
@@ -249,7 +250,7 @@ def mint(zenodo, record, existing, with_community):
     else:
         deposition = zenodo.call("POST", "/deposit/depositions", (201,), json={})
         print(f"{rel(record.path)}: created deposition {deposition['id']}")
-    published = upload_and_publish(zenodo, deposition, record, with_community)
+    published = upload_and_publish(zenodo, deposition, record, community)
     print(f"{rel(record.path)}: version doi {published['doi']}")
     return concept_doi(zenodo, published), False
 
@@ -277,7 +278,7 @@ def open_new_version(zenodo, current_id, existing, record):
     return draft
 
 
-def new_version(zenodo, record, with_community):
+def new_version(zenodo, record, community):
     concept = str(record.meta.get("doi") or "")
     if not concept:
         raise ZenodoError("the record has no doi yet; mint it first")
@@ -291,7 +292,7 @@ def new_version(zenodo, record, with_community):
         raise ZenodoError(f"latest deposition {current_id} belongs to another concept DOI, not {concept}")
     draft = open_new_version(zenodo, current_id, existing, record)
     print(f"{rel(record.path)}: new version draft {draft['id']} of deposition {current_id}")
-    published = upload_and_publish(zenodo, draft, record, with_community)
+    published = upload_and_publish(zenodo, draft, record, community)
     if concept_doi(zenodo, published) != concept:
         raise ZenodoError(f"new version {published['doi']} did not keep concept DOI {concept}")
     print(f"{rel(record.path)}: new version doi {published['doi']}, concept DOI {concept} unchanged")
@@ -314,7 +315,7 @@ def connect(target):
 
 def dry_run(records):
     for record in records:
-        data = metadata(record, False)
+        data = metadata(record, None)
         print(f"{rel(record.path)}: {data['title']}")
         print(f"  creators: {data['creators']}")
         print(f"  keywords: {data['keywords']}")
@@ -328,12 +329,14 @@ def mint_all(target):
         print("Every record has a DOI; nothing to mint.")
         return 0
     zenodo = connect(target)
-    with_community = zenodo.community_exists()
+    community = zenodo_community()
+    if community:
+        print(f"adding each record to the Zenodo community {community}")
     existing = zenodo.depositions()
     failures = reused = 0
     for record in records:
         try:
-            doi, was_reused = mint(zenodo, record, existing, with_community)
+            doi, was_reused = mint(zenodo, record, existing, community)
         except (ZenodoError, requests.RequestException, KeyError) as exc:
             failures += 1
             print(f"FAILED {rel(record.path)}: {exc}; it will be retried on the next run", file=sys.stderr)
@@ -351,7 +354,7 @@ def mint_new_version(target, path):
         sys.exit(f"{path}: {record.error}")
     zenodo = connect(target)
     try:
-        doi = new_version(zenodo, record, zenodo.community_exists())
+        doi = new_version(zenodo, record, zenodo_community())
     except (ZenodoError, requests.RequestException, KeyError) as exc:
         sys.exit(f"FAILED {path}: {exc}")
     set_doi(record.path, doi)

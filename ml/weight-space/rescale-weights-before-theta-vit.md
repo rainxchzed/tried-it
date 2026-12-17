@@ -27,7 +27,7 @@ Theta-200M (WeightSpace Labs' weight autoencoder), one encode-decode round trip.
 | Plain round trip (control) | 34.7% | 5 |
 | One scale per tensor, std 0.2 to 0.5 | 14.9 to 16.1% | 5 |
 | One scale per row, std 0.3 | 14.0% | 5 |
-| One scale per tensor, std 0.03, close to the ViT's own median spread | 14.7% | 3 |
+| One scale per tensor, std 0.03, close to the ViT's own median spread (plain round trip of these 3 models: 34.0%) | 14.7% | 3 |
 
 Every rescaling lowers accuracy further. Collapse exists here too (6,475 of 41,968 rows, about 15%), but putting back the collapsed rows (14% of the weights) removes 24% ± 5% of the damage, against 14% ± 3% for the same number of random rows. Collapsed rows better in 4 of 5 models. ± is 2 standard errors.
 

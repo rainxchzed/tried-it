@@ -1,5 +1,5 @@
 ---
-# One question per record, under about 250 words. Replace each note below.
+# One question per record, about 250 words, not counting tables, the figure and links. Replace each note below.
 verdict: "Yes"                # Yes, No or Mixed: the answer to the title question
 subject: ml
 topic: architecture           # the folder the record sits in

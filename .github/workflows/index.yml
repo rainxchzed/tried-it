@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -34,7 +35,7 @@ jobs:
         run: python scripts/build_site.py --out "$RUNNER_TEMP/site"
 
   build:
-    if: github.event_name == 'push'
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -42,6 +43,7 @@ jobs:
       mint_failed: ${{ steps.mint_sandbox.outcome == 'failure' || steps.mint_real.outcome == 'failure' }}
     env:
       ZENODO_MODE: ${{ vars.ZENODO_MODE || 'off' }}
+      ZENODO_COMMUNITY: ${{ vars.ZENODO_COMMUNITY }}
     steps:
       - name: Check ZENODO_MODE
         if: env.ZENODO_MODE != 'off' && env.ZENODO_MODE != 'sandbox' && env.ZENODO_MODE != 'real'

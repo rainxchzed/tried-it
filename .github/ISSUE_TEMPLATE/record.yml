@@ -1,5 +1,5 @@
 name: New record
-description: Add a record of an idea that was tried, with its result and control. Keep it under about 250 words.
+description: Add a record of an idea that was tried, with its result and control. Keep it to about 250 words, not counting tables, the figure and links.
 title: "[record] "
 body:
   - type: input

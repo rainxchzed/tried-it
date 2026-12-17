@@ -21,7 +21,7 @@ problem: theta-round-trip-damage
 Theta-200M (WeightSpace Labs' weight autoencoder), one encode-decode round trip. Before encoding, every tensor is rescaled to a target standard deviation; after decoding, the scale is undone. One stored number per tensor. Small GPTs (1.1M parameters, width 128, three layouts, 10 seeds each) trained on TinyStories, and 5 ViT-S models (21.3M parameters) from Theta's own CIFAR-10 evaluation set. One RTX 3060 laptop GPU. Control: the plain round trip of the same model.
 
 ## Result
-Mixed: rescaling every tensor to std 0.3 removes 39 to 51% of the round-trip damage on small GPTs (10 of 10 better per layout) but lowers ViT-S accuracy.
+Mixed: rescaling every tensor to std 0.3 removes 39 to 51% of the damage on small GPTs, and all 10 models improve in each layout, but ViT-S accuracy drops.
 
 | Layout | Val loss change | Damage removed | Models better |
 | --- | --- | --- | --- |
@@ -38,7 +38,7 @@ The gain survives latent refinement (standard layout, 10 models, validation loss
 | Stage | Rescaled | Not rescaled | Difference |
 | --- | --- | --- | --- |
 | Round trip | 2.83 | 3.86 | -1.03 ± 0.09 |
-| After 100 refinement steps | 2.12 | 2.83 | -0.71 ± 0.07 |
+| After 100 refinement steps | 2.11 | 2.83 | -0.71 ± 0.07 |
 
 10 of 10 models better at every stage. The gap shrinks with refinement but stays large.
 

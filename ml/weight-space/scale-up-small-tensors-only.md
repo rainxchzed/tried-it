@@ -36,10 +36,10 @@ Scaling up only leaves about three times as many rows collapsed: 460 against 161
 Both columns come from the same run. The main run in the [per-tensor record](rescale-tensors-before-weight-autoencoder.md) differs by at most 2 points.
 
 ## Scope
-1.1M-parameter GPTs, target 0.3 only, Theta-200M only. Bigger models not tested.
+1.1M-parameter GPTs, Theta-200M only; bigger models not tested. Holds at targets 0.2, 0.3 and 0.5 (same run). At 0.2 one-sided scaling removes 8/7/2% against 44/49/35% (standard/attention-heavy/FFN-heavy); at 0.5 the gap narrows to 37/39/34% against 44/46/40%. Targets above 0.5 not tested.
 
 ## What would change this
-A target at which one-sided scaling matches two-sided scaling.
+One-sided scaling, at any target, matching the best two-sided result in this run (46/49/38% at 0.3).
 
 ## Links
 - Code: [Study 1](https://github.com/rainxchzed/nets-from-nets/tree/main/studies/01-theta-tiny-gpts)

@@ -18,7 +18,7 @@ A check runs on every pull request; `python scripts/build_index.py --check` runs
 - the model sizes (parameters);
 - code someone can rerun.
 
-Keep it under about 250 words.
+Keep it to about 250 words, not counting tables, the figure and links.
 
 ## Figures
 

@@ -23,7 +23,7 @@ Theta-200M (WeightSpace Labs' weight autoencoder), one encode-decode round trip.
 ## Result
 GPTs: validation loss +1.08 ± 0.19 (2 standard errors), 49% more damage, 0 of 10 models better. Fewer rows collapse than in the plain round trip (356 against 694 per model), yet the round trip is much worse.
 
-ViT-S: 16.9% accuracy, against 34.7% for the plain round trip.
+ViT-S: 16.9% accuracy, against 34.0% for the plain round trip of the same 3 models.
 
 ## Scope
 1.1M-parameter GPTs in the standard layout only; 3 ViT-S models (21.3M parameters). Theta-200M only; bigger models not tested.

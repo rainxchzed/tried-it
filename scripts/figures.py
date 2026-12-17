@@ -1,7 +1,14 @@
+import re
+
 from markdown_html import IMAGE, section_lines
 
 MAX_BYTES = 100_000
 FORMATS = (".svg", ".png")
+UNSAFE_SVG = (
+    (re.compile(r"<\s*script\b", re.IGNORECASE), "a <script> element"),
+    (re.compile(r"<[^>]*\son[a-z]+\s*=", re.IGNORECASE), "an on* event attribute"),
+    (re.compile(r"foreignObject", re.IGNORECASE), "a foreignObject element"),
+)
 
 
 def allowed_names(slug):
@@ -31,6 +38,15 @@ def size_errors(paths):
     ]
 
 
+def svg_errors(paths):
+    errors = []
+    for path in paths:
+        if path.suffix == ".svg" and path.is_file():
+            text = path.read_text(encoding="utf-8", errors="replace")
+            errors += [f"{path.name} contains {what}; a figure SVG may not" for pattern, what in UNSAFE_SVG if pattern.search(text)]
+    return errors
+
+
 def figure_errors(record):
     found = IMAGE.findall(record.body)
     if not found:
@@ -49,4 +65,4 @@ def figure_errors(record):
     light = record.path.parent / src
     if not light.is_file():
         return errors + [f"figure file {src} is missing"]
-    return errors + size_errors([light, dark_version(light)])
+    return errors + size_errors([light, dark_version(light)]) + svg_errors([light, dark_version(light)])

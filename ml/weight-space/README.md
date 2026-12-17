@@ -13,5 +13,5 @@
 | [Does rescaling tensors to the scale Theta's prior decodes help?](rescale-to-theta-prior-scale.md) | No |
 | [Does rescaling weights before Theta help ViT models?](rescale-weights-before-theta-vit.md) | No |
 | [Does scaling small tensors up, without scaling large ones down, work as well?](scale-up-small-tensors-only.md) | No |
-| [Does scaling up only the rows that collapsed in a first round trip help?](scale-up-collapsed-rows.md) | No |
+| [Does scaling up only the rows that collapsed in a first round trip help?](scale-up-collapsed-rows.md) | Mixed |
 | [Does Theta rebuild near-zero weight rows as zero, and how much damage does that cause?](theta-collapses-near-zero-rows.md) | Yes |
