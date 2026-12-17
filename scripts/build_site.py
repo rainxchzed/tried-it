@@ -32,7 +32,7 @@ from build_index import (
     verdict,
 )
 from figures import figure_files
-from markdown_html import inline_html, markdown_html, plain_text, section_lines
+from markdown_html import IMAGE, blocks, inline_html, markdown_html, plain_text, section_lines, table_rows
 
 SITE_URL = "https://rainxchzed.dev/tried-it/"
 SITE_NAME = "tried-it"
@@ -43,6 +43,8 @@ DEFAULT_OUT = ROOT / "_site"
 STYLESHEET = Path(__file__).with_name("site.css")
 SEARCH_SCRIPT = Path(__file__).with_name("search.js")
 NEWEST_COUNT = 10
+SEARCH_INDEX_LIMIT = 100 * 1024
+UNSEARCHED_SECTIONS = ("Links", "See also")
 REPO_URL = f"https://github.com/{REPOSITORY}"
 
 
@@ -174,7 +176,7 @@ def snippet(text, limit=DESCRIPTION_LENGTH):
     return text[: limit - 1].rsplit(" ", 1)[0].rstrip(" ,;:.") + "…"
 
 
-def shell(site, here, name, content, description, home=False, indexed=False, script="", head=(), og_type="website"):
+def shell(site, here, name, content, description, home=False, script="", head=(), og_type="website"):
     title = name if home else f"{name} | {SITE_NAME}"
     url = escape(site.absolute(here))
     description = escape(snippet(description))
@@ -190,7 +192,6 @@ def shell(site, here, name, content, description, home=False, indexed=False, scr
         *head,
     ])
     header = "" if home else f'<header><a class="name" href="{relative("", here)}">tried-it</a></header>\n'
-    main = "<main data-pagefind-body>" if indexed else "<main>"
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -200,7 +201,7 @@ def shell(site, here, name, content, description, home=False, indexed=False, scr
 <link rel="stylesheet" href="{relative("style.css", here)}">
 </head>
 <body>
-{header}{main}
+{header}<main>
 {content}
 </main>
 <footer><a href="{REPO_URL}/blob/main/LICENSE">CC BY 4.0</a> · \
@@ -213,12 +214,7 @@ def shell(site, here, name, content, description, home=False, indexed=False, scr
 def crumb(site, topic, here):
     href = relative(site.page(topic.folder / "README.md"), here)
     name = topic_title(topic.folder)
-    return f'<p class="crumbs" data-pagefind-ignore><a href="{href}" data-pagefind-filter="topic">{name}</a></p>'
-
-
-def phrasings_attribute(page):
-    phrasings = "; ".join(str(p) for p in page.meta.get("also_searched_as") or [])
-    return f' data-pagefind-index-attrs="data-also" data-also="{escape(phrasings)}"' if phrasings else ""
+    return f'<p class="crumbs"><a href="{href}">{name}</a></p>'
 
 
 def main_result(record):
@@ -267,7 +263,7 @@ def quiet_html(site, topic, record, here):
         parts.append(f'DOI <a href="{escape(doi_url(doi))}">{escape(doi)}</a>')
     parts.append(f'<a href="{github_url(record.path)}">Markdown source</a>')
     lines.append(" · ".join(p for p in parts if p))
-    return '<div class="about" data-pagefind-ignore>' + "".join(f"<p>{line}</p>" for line in lines) + "</div>"
+    return '<div class="about">' + "".join(f"<p>{line}</p>" for line in lines) + "</div>"
 
 
 def citation_tags(record, date):
@@ -304,9 +300,7 @@ def scholarly_article(record, date):
 
 def record_page(site, topic, record):
     here = site.page(record.path)
-    value = str(verdict(record.meta))
-    answer = (f'<p class="answer" data-pagefind-filter="verdict:{escape(value)}"{phrasings_attribute(record)}>'
-              f'{verdict_word(record.meta, ".")} {escape(main_result(record))}</p>')
+    answer = f'<p class="answer">{verdict_word(record.meta, ".")} {escape(main_result(record))}</p>'
     content = "\n".join([
         crumb(site, topic, here),
         f"<h1>{escape(display_title(record))}</h1>",
@@ -316,8 +310,7 @@ def record_page(site, topic, record):
     ])
     date = published(site, record)
     head = [*citation_tags(record, date), scholarly_article(record, date)]
-    return shell(site, here, display_title(record), content, record_description(record),
-                 indexed=True, head=head, og_type="article")
+    return shell(site, here, display_title(record), content, record_description(record), head=head, og_type="article")
 
 
 def problem_page(site, topic, problem):
@@ -325,11 +318,11 @@ def problem_page(site, topic, problem):
     statement = next((plain_text(line) for line in problem.body.splitlines() if line.strip() and line[0] not in "#|-"), "")
     content = "\n".join([
         crumb(site, topic, here),
-        f"<h1{phrasings_attribute(problem)}>{escape(display_title(problem))}</h1>",
+        f"<h1>{escape(display_title(problem))}</h1>",
         body_html(site, problem, here),
-        f'<div class="about" data-pagefind-ignore><p><a href="{github_url(problem.path)}">Markdown source</a></p></div>',
+        f'<div class="about"><p><a href="{github_url(problem.path)}">Markdown source</a></p></div>',
     ])
-    return shell(site, here, display_title(problem), content, statement, indexed=True)
+    return shell(site, here, display_title(problem), content, statement)
 
 
 def record_line(site, record, here, note=""):
@@ -415,11 +408,47 @@ def browse_html(site, topics):
 </div>"""
 
 
-def home_page(site, topics):
+def search_text(page):
+    kept, section = [], ""
+    for kind, lines in blocks(page.body):
+        if kind == "heading":
+            section = lines[0][3:].strip()
+        elif section in UNSEARCHED_SECTIONS:
+            continue
+        elif kind == "table":
+            kept += [plain_text(IMAGE.sub("", cell)) for row in table_rows(lines) for cell in row]
+        elif kind in ("text", "list"):
+            kept += [plain_text(IMAGE.sub("", line).removeprefix("- ")) for line in lines if not line.startswith("# ")]
+    return " ".join(line for line in kept if line)
+
+
+def search_entry(site, topic, page, problem_titles):
+    meta = page.meta
+    return {
+        "url": relative(site.page(page.path), ""),
+        "title": display_title(page),
+        "also": [str(p) for p in meta.get("also_searched_as") or []],
+        "verdict": str(verdict(meta) or ""),
+        "topic": topic_title(topic.folder),
+        "problem": problem_titles.get(meta.get("problem"), ""),
+        "text": search_text(page),
+    }
+
+
+def search_index(site, topics):
+    entries = []
+    for topic in topics:
+        problem_titles = {p.path.stem: display_title(p) for p in topic.problems}
+        entries += [search_entry(site, topic, page, problem_titles) for page in (*topic.records, *topic.problems)]
+    return json.dumps(entries, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+
+def home_page(site, topics, index):
     opening = readme_opening()[:1]
     lede = f'<p class="lede">{inline_html(opening[0], resolver(site, "README.md", ""))}</p>' if opening else ""
     content = "\n".join(['<h1 class="name">tried-it</h1>', lede, search_html(topics), browse_html(site, topics)])
-    script = f"\n<script>\n{SEARCH_SCRIPT.read_text(encoding='utf-8').strip()}\n</script>"
+    script = (f'\n<script type="application/json" id="search-index">{index}</script>'
+              f"\n<script>\n{SEARCH_SCRIPT.read_text(encoding='utf-8').strip()}\n</script>")
     return shell(site, "", "tried-it", content, plain_text(opening[0]) if opening else "", home=True, script=script)
 
 
@@ -535,7 +564,13 @@ def build(out):
     out = out.resolve()
     prepare(out)
     shutil.copyfile(STYLESHEET, out / "style.css")
-    write(out, "", home_page(site, topics))
+    index = search_index(site, topics)
+    size = len(index.encode("utf-8"))
+    print(f"search index: {size / 1024:.1f} KB in the home page")
+    if size > SEARCH_INDEX_LIMIT:
+        print(f"warning: the search index is {size / 1024:.1f} KB, over {SEARCH_INDEX_LIMIT // 1024} KB; "
+              "the home page gets slower to load as it grows", file=sys.stderr)
+    write(out, "", home_page(site, topics, index))
     for topic in topics:
         write(out, site.page(topic.folder / "README.md"), topic_page(site, topic))
         for record in topic.records:

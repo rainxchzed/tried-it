@@ -8,28 +8,56 @@
   const browse = document.getElementById("browse");
   const chosen = { verdict: "", topic: "" };
   const MAX_RESULTS = 50;
-  let pagefind = null;
-  let latest = 0;
+  const STEM_MIN_LENGTH = 5;
+  const SUFFIXES = ["ing", "ed", "es", "e", "s"];
 
-  const load = () => {
-    pagefind ??= import("./pagefind/pagefind.js").then(async (module) => {
-      await module.init();
-      return module;
-    });
-    return pagefind;
+  const words = (text) =>
+    text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const unique = (text) => [...new Set(words(text))];
+
+  // Query words only: "rescale", "rescaled" and "rescaling" all become "rescal", which then matches each of them.
+  const stem = (term) => {
+    if (term.length < STEM_MIN_LENGTH) return term;
+    const suffix = SUFFIXES.find((end) => term.endsWith(end));
+    return suffix ? term.slice(0, -suffix.length) : term;
   };
+
+  // Fields in ranking order: title, then also_searched_as, then everything else.
+  const pages = JSON.parse(document.getElementById("search-index").textContent).map((page) => {
+    const rest = [page.verdict, page.topic, page.problem, page.text].join(" ");
+    return {
+      ...page,
+      fields: [unique(page.title), unique(page.also.join(" ")), unique(rest)],
+      all: words([page.title, ...page.also, rest].join(" ")),
+    };
+  });
+
+  const rank = (page, terms) => {
+    const counts = page.fields.map(() => 0);
+    for (const term of terms) {
+      const field = page.fields.findIndex((list) => list.some((word) => word.startsWith(term)));
+      if (field === -1) return null;
+      counts[field] += 1;
+    }
+    const occurrences = terms.reduce((sum, term) => sum + page.all.filter((word) => word.startsWith(term)).length, 0);
+    return { counts, occurrences };
+  };
+
+  const byRank = (a, b) =>
+    b.score.counts[0] - a.score.counts[0] ||
+    b.score.counts[1] - a.score.counts[1] ||
+    b.score.occurrences - a.score.occurrences ||
+    a.page.title.localeCompare(b.page.title);
 
   const escapeHtml = (text) =>
     String(text).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-  const line = (data) => {
-    const value = data.filters?.verdict?.[0];
-    const word = value
-      ? `<span class="v v-${value.toLowerCase()}">${escapeHtml(value)}</span>`
+  const line = (page) => {
+    const word = page.verdict
+      ? `<span class="v v-${page.verdict.toLowerCase()}">${escapeHtml(page.verdict)}</span>`
       : '<span class="v">Problem</span>';
-    const topic = data.filters?.topic?.[0];
-    const note = topic ? ` <span class="note">${escapeHtml(topic)}</span>` : "";
-    return `<li>${word}<span><a href="${escapeHtml(data.url)}">${escapeHtml(data.meta.title)}</a>${note}</span></li>`;
+    const note = page.topic ? ` <span class="note">${escapeHtml(page.topic)}</span>` : "";
+    return `<li>${word}<span><a href="${escapeHtml(page.url)}">${escapeHtml(page.title)}</a>${note}</span></li>`;
   };
 
   const summary = (query, shown, total) => {
@@ -41,11 +69,10 @@
     return `${total} result${total === 1 ? "" : "s"}${about}${more}`;
   };
 
-  const update = async () => {
-    const ticket = ++latest;
+  const update = () => {
     const query = input.value.trim();
-    const filters = Object.fromEntries(Object.entries(chosen).filter(([, value]) => value));
-    const searching = query !== "" || Object.keys(filters).length > 0;
+    const filters = Object.entries(chosen).filter(([, value]) => value);
+    const searching = query !== "" || filters.length > 0;
     browse.hidden = searching;
     results.hidden = !searching;
     if (!searching) {
@@ -53,26 +80,21 @@
       hits.innerHTML = "";
       return;
     }
-    try {
-      const module = await load();
-      const search = await module.debouncedSearch(query || null, { filters }, 120);
-      if (search === null || ticket !== latest) return;
-      const data = await Promise.all(search.results.slice(0, MAX_RESULTS).map((result) => result.data()));
-      if (ticket !== latest) return;
-      if (!query) data.sort((a, b) => a.meta.title.localeCompare(b.meta.title));
-      count.innerHTML = summary(query, data.length, search.results.length);
-      hits.innerHTML = data.map(line).join("");
-    } catch (error) {
-      count.textContent = "Search could not load. It needs the site served over http(s), not opened as a file.";
-      hits.innerHTML = "";
-    }
+    const terms = words(query).map(stem);
+    const found = pages
+      .filter((page) => filters.every(([name, value]) => page[name] === value))
+      .map((page) => ({ page, score: rank(page, terms) }))
+      .filter((match) => match.score !== null)
+      .sort(byRank);
+    const shown = found.slice(0, MAX_RESULTS).map((match) => match.page);
+    count.innerHTML = summary(query, shown.length, found.length);
+    hits.innerHTML = shown.map(line).join("");
   };
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
     hits.querySelector("a")?.focus();
   });
-  input.addEventListener("focus", () => load().catch(() => {}), { once: true });
   input.addEventListener("input", update);
   filterBox.addEventListener("click", (event) => {
     const button = event.target.closest("button");
