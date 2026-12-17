@@ -9,6 +9,7 @@
   --no: #b0261c;
   --mixed: #875100;
   --control: 2.75rem;
+  --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%235f5d57' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5'/%3E%3Cpath d='M12.6 12.6l4.6 4.6'/%3E%3C/svg%3E");
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
 }
@@ -23,6 +24,7 @@
     --yes: #78cf92;
     --no: #ff9488;
     --mixed: #e8b850;
+    --search-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23a9a59c' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5'/%3E%3Cpath d='M12.6 12.6l4.6 4.6'/%3E%3C/svg%3E");
   }
 }
 
@@ -180,19 +182,21 @@ button {
   display: block;
   width: 100%;
   min-height: var(--control);
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--muted);
-  border-radius: 2px;
-  background: var(--bg);
+  padding: 0.55rem 0 0.55rem 1.9rem;
+  border: 0;
+  border-bottom: 2px solid var(--muted);
+  border-radius: 0;
+  background: transparent var(--search-icon) no-repeat 0.1rem 50% / 1.15rem;
   box-shadow: none;
+  font-size: 1.25rem;
   -webkit-appearance: none;
   appearance: none;
 }
 
 .search input:focus {
-  border-color: var(--accent);
-  outline: 2px solid var(--accent);
-  outline-offset: 0;
+  border-bottom-color: var(--accent);
+  box-shadow: 0 1px 0 var(--accent);
+  outline: none;
 }
 
 .search input::placeholder {
@@ -213,22 +217,23 @@ button {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 0.25rem;
+  column-gap: 0.4rem;
+  padding-left: 5.2rem;
   font-size: 0.9375rem;
 }
 
+/* The label sits in the padding, so wrapped options start under the first option, not under the label.
+   Label width plus column-gap must equal the padding. */
 .filter .label {
-  min-width: 4.5rem;
-  color: var(--muted);
-}
-
-.filter .sep {
+  flex: none;
+  width: 4.8rem;
+  margin-left: -5.2rem;
   color: var(--muted);
 }
 
 .filter button {
-  min-height: var(--control);
-  padding: 0 0.3rem;
+  min-height: 0;
+  padding: 0.3rem 0.3rem;
   border: 0;
   background: none;
   color: var(--accent);

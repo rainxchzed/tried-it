@@ -379,7 +379,7 @@ def newest(site, records):
 def toggles(name, label, values):
     buttons = ['<button type="button" data-value="" aria-pressed="true">All</button>']
     buttons += [f'<button type="button" data-value="{escape(v)}" aria-pressed="false">{escape(v)}</button>' for v in values]
-    joined = '<span class="sep" aria-hidden="true">·</span>'.join(buttons)
+    joined = "".join(buttons)
     return (f'<div class="filter" data-filter="{name}" role="group" aria-label="{label}">'
             f'<span class="label">{label}:</span>{joined}</div>')
 
@@ -387,7 +387,7 @@ def toggles(name, label, values):
 def search_html(topics):
     return f"""<form class="search" role="search" action="#" data-add="{REPO_URL}#add-a-record">
 <label class="hidden-label" for="q">Search the records</label>
-<input id="q" type="search" placeholder="Your idea, for example: rescale weights" autocomplete="off" spellcheck="false">
+<input id="q" type="search" placeholder="Try “rescale weights”" autocomplete="off" spellcheck="false">
 <div class="filters" hidden>
 {toggles("verdict", "Verdict", VERDICTS)}
 {toggles("topic", "Topic", [topic_title(t.folder) for t in topics])}
