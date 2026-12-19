@@ -3,6 +3,7 @@ from html import escape, unescape
 
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 IMAGE = re.compile(r"!\[([^\]]*)\]\(([^)\s]*)\)")
+CAPTION = re.compile(r"\*(?!\*)([^*]+)(?<!\*)\*")   # a whole paragraph in single asterisks: the line under a table
 
 
 def inline_html(text, link):
@@ -14,7 +15,7 @@ def inline_html(text, link):
 
 def plain_text(text):
     text = LINK.sub(r"\1", text)
-    return re.sub(r"\*\*|`", "", text).strip()
+    return re.sub(r"\*+|`", "", text).strip()
 
 
 def table_rows(lines):
@@ -71,7 +72,11 @@ def block_html(kind, lines, link, heading, table, image):
     if kind == "list":
         return "<ul>" + "".join(f"<li>{inline_html(line[2:], link)}</li>" for line in lines) + "</ul>"
     if kind == "text":
-        return f"<p>{inline_html(' '.join(lines), link)}</p>"
+        text = " ".join(lines)
+        caption = CAPTION.fullmatch(text)
+        if caption:
+            return f'<p class="caption">{inline_html(caption.group(1), link)}</p>'
+        return f"<p>{inline_html(text, link)}</p>"
     return ""
 
 

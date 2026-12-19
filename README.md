@@ -30,6 +30,8 @@ Read https://github.com/rainxchzed/tried-it/blob/main/AGENTS.md, then help me wr
 
 Prefer a pull request? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
+Found a mistake in a record? Use the [correction form](https://github.com/rainxchzed/tried-it/issues/new?template=correction.yml).
+
 ---
 
 Records are shared under [CC BY 4.0](LICENSE). To cite, use "Cite this repository" on this page. Record text was drafted with LLM help; every number was checked against the result files it came from.

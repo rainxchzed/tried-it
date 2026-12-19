@@ -25,7 +25,7 @@ Rows with a spread below 0.10 collapse 99% of the time and rows above 0.20 almos
 
 ![Line chart of the share of vectors rebuilt collapsed against the spread of the original vector: weight-matrix rows almost all collapse below a spread of 0.10 and almost none above 0.20; LayerNorm gains never collapse.](theta-collapses-near-zero-rows.svg)
 
-Every weight-matrix row of 9 models (3 per layout), by the standard deviation of its original values:
+In total 6,065 of 56,340 weight-matrix rows collapse (11%). LayerNorm gains vary as little but sit around 1, and none collapse (0 of 99).
 
 | Spread | Collapsed |
 | --- | --- |
@@ -34,9 +34,17 @@ Every weight-matrix row of 9 models (3 per layout), by the standard deviation of
 | 0.15 to 0.20 | 2,134 of 29,140 (7%) |
 | above 0.20 | 20 of 19,651 (0.1%) |
 
-In total 6,065 of 56,340 rows (11%). LayerNorm gains vary as little but sit around 1; none collapse (0 of 99).
+*Weight-matrix rows of 9 models (3 per layout) after one round trip, by the standard deviation of their original values.*
 
-Control (standard layout, 10 models): putting back exactly the collapsed rows (12% of the weights) removes 53% ± 2% of the damage. The same number of random rows (10% of the weights) removes 10% ± 2%. Collapsed rows better in 10 of 10 models. ± is 2 standard errors.
+Putting back exactly the collapsed rows beats putting back as many random rows in all 10 models of the standard layout:
+
+| After one round trip | Val loss ↓ | Damage removed |
+| --- | --- | --- |
+| Plain round trip (baseline) | 3.86 ± 0.08 | |
+| Collapsed rows put back (12% of the weights) | **2.67 ± 0.05** | 53% |
+| As many random rows put back (10% of the weights) | 3.63 ± 0.05 | 10% |
+
+*Validation loss after one round trip, standard layout, mean ± 2 standard errors over 10 models; the original models score 1.64.*
 
 ## Scope
 1.1M-parameter GPTs; the put-back test covers the standard layout only. On Theta's 21.3M-parameter ViT-S benchmark collapse is a smaller part of the damage ([record](rescale-weights-before-theta-vit.md)). Bigger models and other Theta sizes not tested.

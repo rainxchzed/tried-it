@@ -13,13 +13,15 @@ One encode-decode round trip through Theta-200M loses about half of what a small
 
 ## Tried
 
-| Tried | Verdict | Damage removed, standard layout |
+| Tried | Verdict | Effect on the damage, standard layout |
 | --- | --- | --- |
-| [Rescale every tensor to std 0.3](../rescale-tensors-before-weight-autoencoder.md) | Mixed | 46% |
-| [Scale up only, never down](../scale-up-small-tensors-only.md) | No | 12% |
-| [Scale up only the collapsed rows, x2](../scale-up-collapsed-rows.md) | Mixed | 8% |
-| [Target picked by weight error](../rescale-target-from-reconstruction-error.md) | No | -61% (more damage) |
-| [Rescale to Theta's prior](../rescale-to-theta-prior-scale.md) | No | -49% (more damage) |
+| [Rescale every tensor to std 0.3](../rescale-tensors-before-weight-autoencoder.md) | Mixed | Removes 46% |
+| [Scale up only, never down](../scale-up-small-tensors-only.md) | No | Removes 12% |
+| [Scale up only the collapsed rows, x2](../scale-up-collapsed-rows.md) | Mixed | Removes 8% |
+| [Target picked by weight error](../rescale-target-from-reconstruction-error.md) | No | Adds 61% |
+| [Rescale to Theta's prior](../rescale-to-theta-prior-scale.md) | No | Adds 49% |
+
+*Damage: the rise in validation loss from one round trip, 3.86 against 1.64 for the original models (10 standard-layout GPTs). Each row is compared with the plain round trip of the same models.*
 
 ## Comparable?
 

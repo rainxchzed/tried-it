@@ -52,7 +52,7 @@ body:
     id: result
     attributes:
       label: Result, with its control
-      description: The number, next to its control (the same setup without the idea). How many seeds or models agree; more than one.
+      description: The measured value of every variant, with the control (the same setup without the idea) first. How many seeds or models (more than one), and what ± means. Put the result in words above the table, not under it.
     validations:
       required: true
   - type: textarea

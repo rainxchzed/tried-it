@@ -18,7 +18,7 @@ Repository: https://github.com/rainxchzed/tried-it
 3. One question per record, about 250 words, not counting tables, the figure and links, in the sections of the record format below, in order.
 4. Only add a figure if it shows something a sentence can't. At most one: `<file>.svg` next to the record (PNG only when SVG isn't possible), with an optional `<file>-dark.svg` for dark mode, each under 100 KB, added as one Markdown image on its own line in the Result section, with alt text that states what the figure shows. The check fails on more than one image, empty alt text, a missing file or a file over 100 KB.
 5. Set `run_by: agent` when an agent ran the experiment. `run_by` is who ran it, not who wrote the text.
-6. Never edit or move someone else's record, never edit a problem page, and never add or change a `doi`: the bot writes it after merge. Corrections go in an issue.
+6. Never edit or move someone else's record, never edit a problem page, and never add or change a `doi`: the bot writes it after merge. Corrections go in an issue, with the body under Correction issue below.
 7. Submit a pull request that adds one record (with its figure files, if any), or an issue with the body below. Don't edit the topic `README.md` files: they update automatically after merge. Before opening a pull request, run `python scripts/build_index.py --check` (needs PyYAML). Nothing is added until the maintainer merges it.
 
 ## Record format
@@ -48,7 +48,7 @@ doi:                          # written by the bot after merge; never add or edi
 Model or system and its size (parameters), data, seeds or samples, compute.
 
 ## Result
-The number, next to its control (the same setup without the idea). How many seeds or models agree; more than one.
+Start with the verdict and the answer in one sentence. Then the measured value of every variant, with the control (the same setup without the idea) as the first row, marked baseline. Put ↓ or ↑ in the column header. Under the table, one line in italics says only what was measured, on how many seeds or models (more than one), and what ± means; results go in the text above the table, never in that line. Say differences in words, such as "lower by 0.7", not as bare signed numbers.
 
 Optional figure: one Markdown image on its own line here, `![what the figure shows](<file>.svg)`. The file sits next to the record (PNG only when SVG isn't possible), with an optional `<file>-dark.svg` for dark mode, each under 100 KB.
 
@@ -115,6 +115,28 @@ One of: human, agent
 ```
 
 Example: `gh issue create --repo rainxchzed/tried-it --title "[record] Does X help Y?" --body-file record.md`
+
+## Correction issue
+
+For a mistake in an existing record or problem page. The title starts with `[correction] `. A new experiment that disagrees with a record is not a correction: add it as a new record that links the old one under See also.
+
+```markdown
+### Record
+
+The record's file, such as ml/weight-space/rescale-tensors-before-weight-autoencoder.md
+
+### What is wrong
+
+Quote the sentence, number or table cell.
+
+### What it should say, and how you know
+
+The corrected text and the evidence: the record's own data, a rerun, or a link.
+
+### You are
+
+One of: An author of this record, Someone else
+```
 
 ## Helping someone write a record
 

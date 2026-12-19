@@ -13,18 +13,18 @@ A small GPT's blocks can hold attention plus feed-forward (A), feed-forward only
 
 ## Tried
 
-| Width | Tried | Pattern | Gap | Verdict |
-| --- | --- | --- | --- | --- |
-| 64 | [Less attention, more feed-forward](../trade-attention-for-feed-forward.md) | AMAMAM | +0.034 ± 0.013 | No |
-| 64 | [Less attention, more feed-forward](../trade-attention-for-feed-forward.md) | AMAMAMA | +0.012 ± 0.010 | No |
-| 64 | [Less attention, more feed-forward](../trade-attention-for-feed-forward.md) | AAAAMMM | +0.029 ± 0.008 | No |
-| 64 | [Less feed-forward, more attention](../trade-feed-forward-for-attention.md) | ASASASA | -0.006 ± 0.016 | No |
-| 64 | [Less feed-forward, more attention](../trade-feed-forward-for-attention.md) | ASSASSASSA | -0.008 ± 0.014 | No |
-| 64 | [Feed-forward stacked at the top](../stack-feed-forward-at-top.md) | AAAAMMM against AMAMAMA | +0.017 ± 0.010 | No |
-| 128 | [Less attention, more feed-forward](../trade-attention-for-feed-forward.md) | AMAMAM | +0.012 ± 0.006 | No |
-| 128 | [Less feed-forward, more attention](../trade-feed-forward-for-attention.md) | ASASASA | +0.0003 ± 0.0057 | No |
+| Size | Tried | Against the baseline | Verdict |
+| --- | --- | --- | --- |
+| 0.32M | [AMAMAM, less attention](../trade-attention-for-feed-forward.md) | Worse: 1.995 against 1.961 | No |
+| 0.37M | [AMAMAMA, less attention](../trade-attention-for-feed-forward.md) | Worse: 1.937 against 1.925 | No |
+| 0.37M | [AAAAMMM, less attention](../trade-attention-for-feed-forward.md) | Worse: 1.954 against 1.925 | No |
+| 0.32M | [ASASASA, more attention](../trade-feed-forward-for-attention.md) | No clear difference: 1.955 against 1.961 | No |
+| 0.37M | [ASSASSASSA, more attention](../trade-feed-forward-for-attention.md) | No clear difference: 1.917 against 1.925 | No |
+| 0.37M | [AAAAMMM, feed-forward stacked at the top](../stack-feed-forward-at-top.md) | Worse than AMAMAMA: 1.954 against 1.937 | No |
+| 1.1M | [AMAMAM, less attention](../trade-attention-for-feed-forward.md) | Worse: 1.650 against 1.638 | No |
+| 1.1M | [ASASASA, more attention](../trade-feed-forward-for-attention.md) | No clear difference: 1.639 against 1.638 | No |
 
-Gap: final validation loss minus the plain all-A model of the same size (positive is worse), ± 2 standard errors. The stacking row compares two orderings of the same blocks instead.
+*Final validation loss after 5,000 steps (lower is better), mean of 10 or 11 seeds. Baseline: the plain all-A model of the same size (0.32M and 0.37M at width 64, 1.1M at width 128). Worse means the difference is larger than its ± 2 standard errors.*
 
 ## Comparable?
 

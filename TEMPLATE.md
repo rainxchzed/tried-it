@@ -22,7 +22,7 @@ doi:                          # written by the bot after merge; never add or edi
 Model or system and its size (parameters), data, seeds or samples, compute.
 
 ## Result
-The number, next to its control (the same setup without the idea). How many seeds or models agree; more than one.
+Start with the verdict and the answer in one sentence. Then the measured value of every variant, with the control (the same setup without the idea) as the first row, marked baseline. Put ↓ or ↑ in the column header. Under the table, one line in italics says only what was measured, on how many seeds or models (more than one), and what ± means; results go in the text above the table, never in that line. Say differences in words, such as "lower by 0.7", not as bare signed numbers.
 
 Optional figure: one Markdown image on its own line here, `![what the figure shows](<file>.svg)`. The file sits next to the record (PNG only when SVG isn't possible), with an optional `<file>-dark.svg` for dark mode, each under 100 KB.
 

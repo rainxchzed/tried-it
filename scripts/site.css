@@ -103,6 +103,7 @@ ul {
 .crumbs,
 .note,
 .about,
+.caption,
 footer {
   color: var(--muted);
   font-size: 0.875rem;
@@ -110,6 +111,10 @@ footer {
 
 .crumbs {
   margin-bottom: 0.5rem;
+}
+
+.caption {
+  margin-top: -0.25rem;
 }
 
 .note {
@@ -340,5 +345,15 @@ footer {
 
   ul.lines li {
     grid-template-columns: 4.25rem 1fr;
+  }
+
+  /* smaller table text so most result tables fit without scrolling sideways */
+  table {
+    font-size: 0.8125rem;
+  }
+
+  th,
+  td {
+    padding-right: 0.6rem;
   }
 }

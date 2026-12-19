@@ -9,6 +9,7 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
+from urllib.parse import urlencode
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -48,6 +49,11 @@ RECORDS_PAGE = "records/"
 SEARCH_INDEX_LIMIT = 100 * 1024
 UNSEARCHED_SECTIONS = ("Links", "See also")
 REPO_URL = f"https://github.com/{REPOSITORY}"
+
+
+def correction_url(path):
+    """The correction form on GitHub, with the page's file already filled in."""
+    return f"{REPO_URL}/issues/new?" + urlencode({"template": "correction.yml", "record": rel(path)})
 
 
 @dataclass(frozen=True)
@@ -276,6 +282,7 @@ def quiet_html(site, topic, record, here):
         doi = str(meta["doi"])
         parts.append(f'DOI <a href="{escape(doi_url(doi))}">{escape(doi)}</a>')
     parts.append(f'<a href="{github_url(record.path)}">Markdown source</a>')
+    parts.append(f'<a href="{escape(correction_url(record.path))}">Report a mistake</a>')
     lines.append(" · ".join(p for p in parts if p))
     return '<div class="about">' + "".join(f"<p>{line}</p>" for line in lines) + "</div>"
 
@@ -334,7 +341,8 @@ def problem_page(site, topic, problem):
         crumb(site, topic, here),
         f"<h1>{escape(display_title(problem))}</h1>",
         body_html(site, problem, here),
-        f'<div class="about"><p><a href="{github_url(problem.path)}">Markdown source</a></p></div>',
+        f'<div class="about"><p><a href="{github_url(problem.path)}">Markdown source</a> · '
+        f'<a href="{escape(correction_url(problem.path))}">Report a mistake</a></p></div>',
     ])
     return shell(site, here, display_title(problem), content, statement)
 

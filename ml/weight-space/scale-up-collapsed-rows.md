@@ -23,12 +23,14 @@ Theta-200M (WeightSpace Labs' weight autoencoder). The rows that collapse in a f
 ## Result
 Mixed: on the GPTs, x2 removes 8% of the damage (8 of 10 models better), x4 removes 2% and x8 adds 10%; on the ViT, every scale lowers accuracy.
 
-| Scale | GPTs: damage removed | GPTs: models better | ViT-S accuracy |
+| Collapsed rows scaled by | GPT val loss ↓ | GPT models better | ViT-S accuracy ↑ |
 | --- | --- | --- | --- |
-| none (control) | | | 34.7% |
-| x2 | 8% | 8 of 10 | 29.8% |
-| x4 | 2% | 6 of 10 | 25.7% |
-| x8 | -10% | 1 of 10 | 18.1% |
+| None (baseline) | 3.86 ± 0.08 | | **34.7 ± 4.2%** |
+| x2 | **3.67 ± 0.06** | 8 of 10 | 29.8 ± 2.4% |
+| x4 | 3.80 ± 0.09 | 6 of 10 | 25.7 ± 2.2% |
+| x8 | 4.08 ± 0.11 | 1 of 10 | 18.1 ± 2.6% |
+
+*After the second round trip, mean ± 2 standard errors. Baseline: the plain round trip. GPTs: 10 standard-layout models, original 1.64. ViT-S: 5 models, original 85.3%.*
 
 GPT collapsed rows per model fall from 694 to 571 at x2 and are back at 680 and 691 at x4 and x8. On the ViT they rise, from 6,475 to 8,956, 10,916 and 16,160.
 

@@ -1,0 +1,34 @@
+name: Correction
+description: "Report a mistake in a record or a problem page: a wrong number, verdict, link or claim."
+title: "[correction] "
+body:
+  - type: input
+    id: record
+    attributes:
+      label: Record
+      description: "Its page or file, for example ml/weight-space/rescale-tensors-before-weight-autoencoder.md"
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong
+      description: Quote the sentence, number or table cell.
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: What it should say, and how you know
+      description: "The corrected text and the evidence: the record's own data, a rerun, or a link. A new experiment that disagrees with the record is a new record, not a correction."
+    validations:
+      required: true
+  - type: dropdown
+    id: role
+    attributes:
+      label: You are
+      options:
+        - An author of this record
+        - Someone else
+    validations:
+      required: true

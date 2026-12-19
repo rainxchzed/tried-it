@@ -21,9 +21,17 @@ problem: attention-vs-feed-forward-split
 Small GPTs on TinyStories, 500-token BPE, context 128, AdamW, learning rate 3e-3, batch 32, 5,000 steps, width 64. Blocks: A = attention plus feed-forward, M = feed-forward only. AAAAMMM (extra feed-forward stacked at the top) against AMAMAMA (spread between attention layers): the same blocks in a different order, both about 0.37M parameters. 11 seeds each.
 
 ## Result
-AAAAMMM minus AMAMAMA: +0.017 ± 0.010 final validation loss (± 2 standard errors). AMAMAMA better in 10 of 11 seeds.
+No: stacking the extra feed-forward layers at the top ends worse than spreading them between attention layers.
 
-Against the plain AAAAAA model of the same size, both lose: AAAAMMM +0.029, AMAMAMA +0.012 ([record](trade-attention-for-feed-forward.md)).
+AAAAMMM ends higher than AMAMAMA by 0.017, more than the ± 2 standard errors of the difference (0.010), and AMAMAMA is better in 10 of 11 seeds. Both lose to the plain model ([record](trade-attention-for-feed-forward.md)).
+
+| 0.37M (width 64), 11 seeds | Val loss ↓ |
+| --- | --- |
+| AAAAAA (baseline) | **1.925 ± 0.006** |
+| AMAMAMA, feed-forward spread | 1.937 ± 0.008 |
+| AAAAMMM, feed-forward stacked at the top | 1.954 ± 0.005 |
+
+*Final validation loss after 5,000 steps, mean ± 2 standard errors over 11 seeds.*
 
 ## Scope
 Tiny models (about 0.37M parameters, width 64), TinyStories, 128-token context, 5,000 steps, one learning rate for every pattern; bigger models not tested. Only this one pair of orderings was tested.

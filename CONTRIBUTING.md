@@ -18,6 +18,8 @@ A check runs on every pull request; `python scripts/build_index.py --check` runs
 - the model sizes (parameters);
 - code someone can rerun.
 
+Show numbers the way papers do: the measured value of every variant, with the control as the first row (marked baseline), ↓ or ↑ in the column header, and one line in italics under the table saying only what was measured, on how many runs, and what ± means. Results go in the text above the table, never in that line. Say differences in words ("lower by 0.7"), not as bare signed numbers.
+
 Keep it to about 250 words, not counting tables, the figure and links.
 
 ## Figures
@@ -35,6 +37,14 @@ A problem page states one goal and lists everything tried for it. If your record
 ## After you submit
 
 The maintainer reviews it. A form submission is turned into a record file that credits you in `added_by`.
+
+## Found a mistake?
+
+Use the [correction form](https://github.com/rainxchzed/tried-it/issues/new?template=correction.yml), or the "Report a mistake" link on the record's page. Say which record, quote what is wrong, and give what it should say and how you know. An author of the record can also fix it in a pull request.
+
+A correction fixes what was recorded wrong. A new experiment that disagrees with a record is a new record: both stay, linked to each other.
+
+The maintainer reviews every correction. A typo or wording fix only changes the page. A changed number or verdict also makes a new version of the record on Zenodo, under the same DOI; the earlier version stays there, so anyone who cited it can see what changed.
 
 ## DOIs
 
