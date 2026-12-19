@@ -13,6 +13,7 @@ authors:
 added_by: rainxchzed
 run_by: human
 problem: attention-vs-feed-forward-split
+doi: 10.5281/zenodo.25401965
 ---
 
 # Does stacking extra feed-forward layers at the top beat spreading them between attention layers?

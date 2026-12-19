@@ -13,6 +13,7 @@ authors:
 added_by: rainxchzed
 run_by: human
 problem: attention-vs-feed-forward-split
+doi: 10.5281/zenodo.25401971
 ---
 
 # At the same size, does trading feed-forward layers for attention layers help?
