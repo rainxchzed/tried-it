@@ -8,6 +8,6 @@
 
 | Question | Verdict |
 | --- | --- |
-| [At the same size, does trading attention layers for feed-forward layers help a small GPT?](trade-attention-for-feed-forward.md) | No |
-| [At the same size, does trading feed-forward layers for attention layers help?](trade-feed-forward-for-attention.md) | No |
-| [Does stacking extra feed-forward layers at the top beat spreading them between attention layers?](stack-feed-forward-at-top.md) | No |
+| [At the same size, does trading attention layers for feed-forward layers help a small GPT?](trade-attention-for-feed-forward.md) | No · [DOI](https://doi.org/10.5281/zenodo.25401967) |
+| [At the same size, does trading feed-forward layers for attention layers help?](trade-feed-forward-for-attention.md) | No · [DOI](https://doi.org/10.5281/zenodo.25401971) |
+| [Does stacking extra feed-forward layers at the top beat spreading them between attention layers?](stack-feed-forward-at-top.md) | No · [DOI](https://doi.org/10.5281/zenodo.25401965) |
