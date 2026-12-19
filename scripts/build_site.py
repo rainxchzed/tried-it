@@ -9,11 +9,10 @@ import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from urllib.parse import urlencode
 from html import escape
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urlencode, urljoin, urlsplit
 
 from build_index import (
     NO_RECORDS_YET,
@@ -52,7 +51,6 @@ REPO_URL = f"https://github.com/{REPOSITORY}"
 
 
 def correction_url(path):
-    """The correction form on GitHub, with the page's file already filled in."""
     return f"{REPO_URL}/issues/new?" + urlencode({"template": "correction.yml", "record": rel(path)})
 
 
